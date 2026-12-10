@@ -31,7 +31,7 @@ Before using this extension, please ensure your system meets the following requi
 - **Toolchain Fallback**: UE 5.x generates the database with Clang by default. If Clang isn't installed, the extension automatically uses the Visual Studio toolchain instead (configurable with `unreal-utils.compiler`).
 - **Full Build Output**: UnrealBuildTool's output appears in the **Unreal Clangd Utils** output panel, and error messages show the reason for a failure.
 - **Unreal Coding Standard Linting**: The generated `.clangd` enables clang-tidy checks and compiler warnings that follow the Epic C++ Coding Standard (see [Linting](#linting)).
-- **Conflict Prevention**: Disables Microsoft C/C++ extension's IntelliSense workspace engine (`C_Cpp.intelliSenseEngine = disabled`) to prevent duplicate diagnostics, lag, and resource conflicts.
+- **Conflict Prevention**: Disables Microsoft C/C++ extension's IntelliSense workspace engine (`C_Cpp.intelliSenseEngine = disabled`) to prevent duplicate diagnostics, lag, and resource conflicts. This happens during setup, or at any time with **`Unreal Utils: Disable Microsoft C++ IntelliSense`**. clangd and the C/C++ debugger keep working.
 - **One-Click UI Controls**:
   - **Status Bar Button**: Displays a `Generate Clang Database` shortcut button at the bottom of the window.
   - **Editor Title Button**: Shows a database sync icon in the top-right toolbar when editing C++ or `.uproject` files for quick regeneration.
@@ -110,7 +110,7 @@ Unreal's own patterns are allowed: `K2_`, `OnRep_` and `_Implementation`/`_Valid
 
 ### Issue: Duplicate Diagnostics or Slow Editing Performance
 * **Cause**: Microsoft's C/C++ extension IntelliSense is still running.
-* **Solution**: Ensure your workspace settings file (`.vscode/settings.json`) contains `"C_Cpp.intelliSenseEngine": "disabled"`. This extension attempts to set this automatically during initial setup.
+* **Solution**: Run **Unreal Utils: Disable Microsoft C++ IntelliSense** from the Command Palette. This sets `"C_Cpp.intelliSenseEngine": "disabled"` in your workspace settings (`.vscode/settings.json`), as initial setup also does. It doesn't affect clangd.
 
 ---
 

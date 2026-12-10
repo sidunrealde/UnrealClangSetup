@@ -18,6 +18,11 @@ export async function activate(context: vscode.ExtensionContext) {
         return;
     }
 
+    // Registered before the .uproject check: turning off Microsoft IntelliSense doesn't need an Unreal project
+    context.subscriptions.push(
+        vscode.commands.registerCommand('unreal-utils.disableMsIntelliSense', () => disableMsIntelliSense(true))
+    );
+
     const workspaceRoot = folders[0].uri.fsPath;
     const uprojectPath = await findUprojectFile(workspaceRoot);
     if (!uprojectPath) {

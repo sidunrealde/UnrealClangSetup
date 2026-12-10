@@ -183,18 +183,35 @@ export async function resolveUnrealBuildToolPath(projectRoot: string, uprojectPa
 
 /**
  * Disables Microsoft C/C++ extension IntelliSense in workspace settings.
+ * Only `C_Cpp.intelliSenseEngine` changes: clangd and the C/C++ debugger keep working.
+ * @param reportNoChange Also tell the user when there was nothing to change (for the manual command).
  */
-export async function disableMsIntelliSense(): Promise<void> {
+export async function disableMsIntelliSense(reportNoChange = false): Promise<void> {
     const config = vscode.workspace.getConfiguration('C_Cpp');
     const engine = config.inspect('intelliSenseEngine');
-    
-    // Disable it workspace-wide if it's not already disabled
-    if (engine?.workspaceValue !== 'disabled') {
-        try {
-            await config.update('intelliSenseEngine', 'disabled', vscode.ConfigurationTarget.Workspace);
-            vscode.window.showInformationMessage('Disabled Microsoft C++ IntelliSense Engine to avoid conflicts with clangd.');
-        } catch (e) {
-            console.error('Failed to update C_Cpp.intelliSenseEngine:', e);
+
+    // The setting has no default when the Microsoft C/C++ extension isn't installed, and writing it would fail
+    if (engine?.defaultValue === undefined) {
+        if (reportNoChange) {
+            vscode.window.showInformationMessage("The Microsoft C/C++ extension isn't installed, so there is no IntelliSense to disable.");
+        }
+        return;
+    }
+
+    if (engine.workspaceValue === 'disabled') {
+        if (reportNoChange) {
+            vscode.window.showInformationMessage('Microsoft C++ IntelliSense is already disabled for this workspace.');
+        }
+        return;
+    }
+
+    try {
+        await config.update('intelliSenseEngine', 'disabled', vscode.ConfigurationTarget.Workspace);
+        vscode.window.showInformationMessage('Disabled Microsoft C++ IntelliSense for this workspace to avoid conflicts with clangd.');
+    } catch (e: any) {
+        console.error('Failed to update C_Cpp.intelliSenseEngine:', e);
+        if (reportNoChange) {
+            vscode.window.showErrorMessage(`Failed to disable Microsoft C++ IntelliSense: ${e.message || e}`);
         }
     }
 }
