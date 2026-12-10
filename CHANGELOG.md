@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-10
+
+### Added
+- **Unreal Utils: Disable Microsoft C++ IntelliSense** command. Turns off Microsoft's IntelliSense engine for the workspace at any time, not only during first-time setup. Only `C_Cpp.intelliSenseEngine` changes: clangd and the C/C++ debugger keep working. The command works in any workspace, with or without a `.uproject`.
+
+### Fixed
+- Setup no longer logs an error when the Microsoft C/C++ extension isn't installed. Setup now skips the IntelliSense step instead of writing a setting that doesn't exist.
+
 ## [0.2.3] - 2026-10-14
 
 Existing projects keep their old `.clangd`: run **Unreal Utils: Write .clangd Config File** to get the template fixes below (this overwrites `.clangd`).
